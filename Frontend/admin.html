@@ -1,0 +1,202 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Smart Queue - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Hospital Header -->
+
+    <header class="hospital-header">
+
+        <div class="hospital-brand">
+
+            <div class="hospital-logo">✚</div>
+
+            <div>
+                <h1>Hospital Queue Management System</h1>
+                <p>Smart Queue • Better Care • Healthier Tomorrow</p>
+            </div>
+
+        </div>
+
+        <div class="header-image">
+            <span>🏥</span>
+            <h2>Hospital Admin Dashboard</h2>
+            <p>Real-Time Patient Queue Management</p>
+
+            <button onclick="staffLogout()" class="logout-btn">
+                Logout
+            </button>
+        </div>
+
+    </header>
+
+
+    <!-- Dashboard Overview -->
+
+    <h2>Hospital Queue Overview</h2>
+
+    <div class="dashboard-cards">
+
+        <div class="stat-card total-card">
+            <div class="stat-icon">🏥</div>
+            <h3>Total Patients</h3>
+            <h1 id="totalCustomers">0</h1>
+            <p>Registered Patients</p>
+        </div>
+
+        <div class="stat-card waiting-card">
+            <div class="stat-icon">🕒</div>
+            <h3>Waiting Patients</h3>
+            <h1 id="waitingCount">0</h1>
+            <p>Waiting for Consultation</p>
+        </div>
+
+        <div class="stat-card serving-card">
+            <div class="stat-icon">🩺</div>
+            <h3>Serving Patients</h3>
+            <h1 id="servingCount">0</h1>
+            <p>Currently Consulting</p>
+        </div>
+
+        <div class="stat-card completed-card">
+            <div class="stat-icon">✅</div>
+            <h3>Completed Patients</h3>
+            <h1 id="completedCount">0</h1>
+            <p>Consultation Completed</p>
+        </div>
+
+    </div>
+
+
+    <!-- Department Filter -->
+
+    <h2>Department-wise Patient Management</h2>
+
+    <label for="departmentFilter">Select Department:</label>
+
+    <select id="departmentFilter">
+        <option value="All">All Departments</option>
+        <option value="General Medicine">General Medicine</option>
+        <option value="Cardiology">Cardiology</option>
+        <option value="Dental">Dental</option>
+        <option value="Orthopedics">Orthopedics</option>
+        <option value="Dermatology">Dermatology</option>
+        <option value="Pediatrics">Pediatrics</option>
+        <option value="ENT">ENT</option>
+        <option value="Ophthalmology">Ophthalmology</option>
+    </select>
+
+
+    <!-- Department Statistics -->
+
+    <h2>Department Statistics</h2>
+
+    <div id="departmentCounts" class="dashboard-cards"></div>
+
+
+    <!-- Currently Serving -->
+
+    <h2>Currently Serving</h2>
+
+    <div class="current-serving-card">
+
+        <div class="stat-icon">👨‍⚕️</div>
+
+        <h3>Current Patient Token</h3>
+
+        <strong id="currentToken">-</strong>
+
+    </div>
+
+
+    <!-- Queue Controls -->
+
+    <h2>Queue Controls</h2>
+
+    <div class="queue-controls">
+
+        <button onclick="callNextCustomer()">
+            📢 Call Next Patient
+        </button>
+
+        <button onclick="completeCustomer()">
+            ✅ Complete Patient
+        </button>
+
+        <button onclick="window.location.href='history.html'"
+                class="history-btn">
+            📋 View Patient History
+        </button>
+
+    </div>
+
+
+    <!-- Search Patient -->
+
+    <h2>Search Patient</h2>
+
+    <div class="search-section">
+
+        <input
+            type="text"
+            id="searchToken"
+            placeholder="Enter Token Number (Q001)"
+        >
+
+        <button onclick="searchCustomer()">
+            🔍 Search
+        </button>
+
+        <p id="searchResult"></p>
+
+    </div>
+
+
+    <!-- Patient Activity History -->
+
+    <h2>Patient Queue Activity History</h2>
+
+    <div class="table-container">
+
+        <table border="1" cellpadding="10">
+
+            <thead>
+                <tr>
+                    <th>Token Number</th>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Mobile Number</th>
+                    <th>Department</th>
+                    <th>Priority</th>
+                    <th>Priority Verification</th>
+                    <th>Status</th>
+                    <th>Called Time</th>
+                    <th>Completed Time</th>
+                </tr>
+            </thead>
+
+            <tbody id="tokenTable"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Admin JavaScript -->
+
+    <script src="js/admin.js"></script>
+
+</body>
+
+</html>
+```

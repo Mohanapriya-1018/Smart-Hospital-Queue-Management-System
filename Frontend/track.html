@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Live Queue Tracking</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <h1>Hospital Smart Queue Management</h1>
+
+    <h2>Patient Live Queue Tracking</h2>
+
+    <div class="dashboard-cards">
+
+        <div class="card">
+            <h3>Patient Name</h3>
+            <h2 id="patientName">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <h3>Patient Priority</h3>
+            <h2 id="patientPriority">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <h3>Department</h3>
+            <h2 id="departmentName">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <h3>Your Token Number</h3>
+            <h2 id="tokenNumber">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <h3>Current Status</h3>
+            <h2 id="tokenStatus">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <h3>Patients Ahead of You</h3>
+            <h2 id="waitingAhead">-</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Waiting Patients</h3>
+            <h2 id="waitingCount">-</h2>
+        </div>
+
+        <div class="card">
+            <h3>Currently Serving</h3>
+            <h2 id="currentServing">-</h2>
+        </div>
+
+        <div class="card">
+            <h3>Estimated Waiting Time</h3>
+            <h2 id="estimatedTime">-</h2>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h3>Live Queue Updates</h3>
+
+        <p id="updateMessage">
+            Connecting to hospital queue...
+        </p>
+
+        <p>Automatically refreshes every 5 seconds.</p>
+
+    </div>
+
+    <script src="js/track.js"></script>
+
+</body>
+</html>

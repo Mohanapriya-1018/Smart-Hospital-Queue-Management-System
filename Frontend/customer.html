@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Smart Queue Management</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .customer-container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .customer-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .customer-card h2 {
+            color: #087f83;
+            margin-bottom: 20px;
+        }
+
+        .customer-card input,
+        .customer-card select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        .customer-card label {
+            font-weight: bold;
+        }
+
+        .primary-btn {
+            background: #087f83;
+            color: white;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .tracking-card {
+            border-left: 5px solid #087f83;
+        }
+
+        .token-number {
+            font-size: 35px;
+            font-weight: bold;
+            color: #087f83;
+            margin: 12px 0;
+        }
+
+        .tracking-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tracking-item {
+            background: #f0f7f8;
+            padding: 18px;
+            border-radius: 9px;
+        }
+
+        .tracking-item p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .tracking-item strong {
+            font-size: 19px;
+            color: #087f83;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: bold;
+        }
+
+        .notification-box {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            border-left: 5px solid #16a34a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .notification-box.show {
+            display: block;
+        }
+
+        .sound-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .sound-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        @media(max-width: 600px) {
+            .tracking-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .customer-card {
+                padding: 17px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="customer-container">
+
+    <h1>🏥 Hospital Smart Queue Management System</h1>
+
+    <!-- Registration -->
+
+    <div class="customer-card">
+
+        <h2>Patient Registration</h2>
+
+        <label>Patient Name:</label>
+        <input type="text" id="customerName"
+            placeholder="Enter patient name">
+
+        <label>Age:</label>
+        <input type="number" id="patientAge"
+            placeholder="Enter age" min="1" max="120">
+
+        <label>Mobile Number:</label>
+        <input type="tel" id="mobileNumber"
+            placeholder="Enter 10-digit mobile number"
+            maxlength="10">
+
+        <label>Select Department:</label>
+
+        <select id="department">
+            <option value="">Select Department</option>
+            <option value="General Medicine">General Medicine</option>
+            <option value="Cardiology">Cardiology</option>
+            <option value="Dental">Dental</option>
+            <option value="Orthopedics">Orthopedics</option>
+            <option value="Dermatology">Dermatology</option>
+            <option value="Pediatrics">Pediatrics</option>
+            <option value="ENT">ENT</option>
+            <option value="Ophthalmology">Ophthalmology</option>
+        </select>
+
+        <label>Select Patient Priority:</label>
+
+        <select id="priority">
+            <option value="Normal">Normal</option>
+            <option value="Senior Citizen">Senior Citizen</option>
+            <option value="Emergency">Emergency</option>
+        </select>
+
+        <p>
+            <small>
+                Emergency priority must be verified by hospital medical staff.
+            </small>
+        </p>
+
+        <button type="button" id="registerButton" class="primary-btn">
+            Register & Generate Token
+        </button>
+
+    </div>
+
+
+    <!-- Token Details -->
+
+    <div class="customer-card tracking-card">
+
+        <h2>Your Token Details</h2>
+
+        <div class="token-number" id="tokenNumber">-</div>
+
+        <p>Patient Name: <strong id="displayName">-</strong></p>
+
+        <p>Department: <strong id="displayDepartment">-</strong></p>
+
+        <p>Priority: <strong id="displayPriority">-</strong></p>
+
+        <p style="margin-top:15px;">
+            Status:
+            <span class="status-badge" id="tokenStatus">
+                Not Generated
+            </span>
+        </p>
+
+    </div>
+
+
+    <!-- Live Tracking -->
+
+    <div class="customer-card">
+
+        <h2>📍 Live Queue Tracking</h2>
+
+        <div class="tracking-grid">
+
+            <div class="tracking-item">
+                <p>Patients Ahead</p>
+                <strong id="waitingAhead">-</strong>
+            </div>
+
+            <div class="tracking-item">
+                <p>Total Waiting Patients</p>
+                <strong id="waitingCount">-</strong>
+            </div>
+
+            <div class="tracking-item">
+                <p>Currently Serving</p>
+                <strong id="currentServing">-</strong>
+            </div>
+
+            <div class="tracking-item">
+                <p>Estimated Waiting Time</p>
+                <strong id="estimatedWait">Not Available</strong>
+            </div>
+
+        </div>
+
+        <div class="sound-control">
+
+            <p>🔔 Personal Turn Notification</p>
+
+            <button type="button"
+                id="soundButton"
+                class="sound-btn">
+                🔊 Sound: OFF
+            </button>
+
+        </div>
+
+        <div id="notificationBox" class="notification-box">
+
+            <h3 id="notificationTitle">Your Turn!</h3>
+
+            <p id="notificationMessage">
+                Please proceed to the consultation room.
+            </p>
+
+        </div>
+
+        <p style="margin-top:20px;">
+            <small>
+                Queue details automatically refresh every 5 seconds.
+            </small>
+        </p>
+
+    </div>
+
+</div>
+
+
+<script src="js/customer.js"></script>
+
+</body>
+</html>

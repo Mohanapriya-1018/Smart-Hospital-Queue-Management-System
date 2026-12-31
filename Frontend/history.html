@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital - Patient History</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .history-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .delete-btn:hover {
+            background: #b02a37;
+        }
+
+        .back-btn {
+            background: #087f83;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .history-search {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccd5df;
+            border-radius: 8px;
+            font-size: 16px;
+            margin: 20px 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .completed-status {
+            color: green;
+            font-weight: bold;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 950px;
+        }
+
+        .history-table th {
+            background: #087f83;
+            color: white;
+            padding: 14px;
+        }
+
+        .history-table td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #dce3e8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HOSPITAL HEADER -->
+
+    <header class="hospital-header">
+
+        <div class="hospital-brand">
+
+            <div class="hospital-logo">✚</div>
+
+            <div>
+                <h1>Hospital Queue Management System</h1>
+                <p>Smart Queue • Better Care • Healthier Tomorrow</p>
+            </div>
+
+        </div>
+
+        <div class="header-image">
+            <span>🏥</span>
+            <h2>Patient History</h2>
+            <p>Completed Patient Records</p>
+        </div>
+
+    </header>
+
+
+    <!-- HISTORY SUMMARY -->
+
+    <h2>Patient History Overview</h2>
+
+    <div class="dashboard-cards">
+
+        <div class="stat-card completed-card">
+
+            <div class="stat-icon">✅</div>
+
+            <h3>Total Completed Patients</h3>
+
+            <h1 id="completedTotal">0</h1>
+
+            <p>Consultation Completed</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <h2>Search Patient History</h2>
+
+    <input
+        type="text"
+        id="historySearch"
+        class="history-search"
+        placeholder="Search by Token Number or Patient Name"
+        oninput="searchHistory()"
+    >
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="history-actions">
+
+        <a href="admin.html" class="back-btn">
+            ← Back to Dashboard
+        </a>
+
+        <button
+            onclick="deleteAllHistory()"
+            class="delete-btn"
+        >
+            Delete All History
+        </button>
+
+        <button
+            onclick="staffLogout()"
+            class="back-btn"
+        >
+            Logout
+        </button>
+
+    </div>
+
+
+    <!-- COMPLETED PATIENT TABLE -->
+
+    <h2>Completed Patients</h2>
+
+    <div class="table-container">
+
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>Token Number</th>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Mobile Number</th>
+                    <th>Department</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Called Time</th>
+                    <th>Completed Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyTable"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <script src="js/history.js"></script>
+
+</body>
+
+</html>

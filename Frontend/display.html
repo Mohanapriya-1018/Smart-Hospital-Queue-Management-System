@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Live Display</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #edf5f8;
+            color: #19344a;
+            padding: 25px;
+        }
+
+        header {
+            background: linear-gradient(120deg, #075985, #0e7490);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #d9f3ff;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        select {
+            padding: 12px;
+            border: 1px solid #b8cbd5;
+            border-radius: 8px;
+            font-size: 15px;
+            min-width: 200px;
+            background: white;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .summary-card h2 {
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+
+        .serving-number {
+            color: #059669;
+        }
+
+        .waiting-number {
+            color: #d97706;
+        }
+
+        .department-section {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .department-section h2 {
+            color: #075985;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #e5eef3;
+            padding-bottom: 12px;
+        }
+
+        .queue-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .queue-box {
+            background: #f6fafc;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .queue-box h3 {
+            margin-bottom: 15px;
+        }
+
+        .serving-title {
+            color: #059669;
+        }
+
+        .waiting-title {
+            color: #d97706;
+        }
+
+        .token-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .token {
+            padding: 13px 18px;
+            border-radius: 9px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .serving-token {
+            background: #d1fae5;
+            color: #047857;
+            border: 1px solid #6ee7b7;
+        }
+
+        .waiting-token {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+
+        .empty {
+            color: #8293a0;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .queue-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .department-section {
+                padding: 14px;
+            }
+
+            select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🏥 Smart Hospital Queue</h1>
+        <p>Live Patient Token Display</p>
+    </header>
+
+    <div class="top-bar">
+        <h2>Live Queue Status</h2>
+
+        <select id="departmentFilter">
+            <option value="All">All Departments</option>
+        </select>
+    </div>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <h2 id="totalPatients">0</h2>
+            <p>Total Active Patients</p>
+        </div>
+
+        <div class="summary-card">
+            <h2 class="serving-number" id="servingCount">0</h2>
+            <p>Currently Serving</p>
+        </div>
+
+        <div class="summary-card">
+            <h2 class="waiting-number" id="waitingCount">0</h2>
+            <p>Waiting Patients</p>
+        </div>
+
+    </div>
+
+    <main id="displayContainer">
+        <p class="empty">Loading hospital queue...</p>
+    </main>
+
+    <footer>
+        Smart Hospital Queue Management System |
+        <span id="lastUpdated">Waiting for update...</span>
+    </footer>
+
+    <script>
+
+        const API_URL =
+            `http://${window.location.hostname}:5000`;
+
+        const departmentFilter =
+            document.getElementById("departmentFilter");
+
+        const displayContainer =
+            document.getElementById("displayContainer");
+
+        let currentDepartments = [];
+
+        departmentFilter.addEventListener("change", loadDisplay);
+
+        function createToken(tokenNumber, type) {
+
+            const span = document.createElement("span");
+
+            span.className =
+                type === "Serving"
+                    ? "token serving-token"
+                    : "token waiting-token";
+
+            span.textContent = tokenNumber;
+
+            return span;
+        }
+
+        function createQueueBox(title, patients, type) {
+
+            const box = document.createElement("div");
+            box.className = "queue-box";
+
+            const heading = document.createElement("h3");
+
+            heading.className =
+                type === "Serving"
+                    ? "serving-title"
+                    : "waiting-title";
+
+            heading.textContent = title;
+
+            const list = document.createElement("div");
+            list.className = "token-list";
+
+            if (patients.length === 0) {
+
+                const empty = document.createElement("p");
+                empty.className = "empty";
+                empty.textContent = "No patients";
+
+                list.appendChild(empty);
+
+            } else {
+
+                patients.forEach(patient => {
+                    list.appendChild(
+                        createToken(patient.tokenNumber, type)
+                    );
+                });
+
+            }
+
+            box.appendChild(heading);
+            box.appendChild(list);
+
+            return box;
+        }
+
+        async function loadDisplay() {
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/api/admin/display`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to load queue");
+                }
+
+                const data = await response.json();
+
+                const selectedDepartment =
+                    departmentFilter.value;
+
+                // Update Department Filter
+                const departments =
+                    data.departments || [];
+
+                const departmentChanged =
+                    JSON.stringify(departments) !==
+                    JSON.stringify(currentDepartments);
+
+                if (departmentChanged) {
+
+                    currentDepartments = departments;
+
+                    departmentFilter.innerHTML =
+                        '<option value="All">All Departments</option>';
+
+                    departments.forEach(department => {
+
+                        const option =
+                            document.createElement("option");
+
+                        option.value = department;
+                        option.textContent = department;
+
+                        departmentFilter.appendChild(option);
+
+                    });
+
+                    departmentFilter.value =
+                        departments.includes(selectedDepartment)
+                            ? selectedDepartment
+                            : "All";
+                }
+
+                const department =
+                    departmentFilter.value;
+
+                let patients = data.tokens || [];
+
+                if (department !== "All") {
+                    patients = patients.filter(
+                        p => p.department === department
+                    );
+                }
+
+                const serving = patients.filter(
+                    p => p.status === "Serving"
+                );
+
+                const waiting = patients.filter(
+                    p => p.status === "Waiting"
+                );
+
+                document.getElementById("totalPatients")
+                    .textContent = patients.length;
+
+                document.getElementById("servingCount")
+                    .textContent = serving.length;
+
+                document.getElementById("waitingCount")
+                    .textContent = waiting.length;
+
+                displayContainer.innerHTML = "";
+
+                const shownDepartments =
+                    department === "All"
+                        ? departments
+                        : [department];
+
+                shownDepartments.forEach(dep => {
+
+                    const departmentPatients =
+                        patients.filter(
+                            p => p.department === dep
+                        );
+
+                    const servingPatients =
+                        departmentPatients.filter(
+                            p => p.status === "Serving"
+                        );
+
+                    const waitingPatients =
+                        departmentPatients.filter(
+                            p => p.status === "Waiting"
+                        );
+
+                    const section =
+                        document.createElement("section");
+
+                    section.className =
+                        "department-section";
+
+                    const heading =
+                        document.createElement("h2");
+
+                    heading.textContent = dep;
+
+                    const columns =
+                        document.createElement("div");
+
+                    columns.className = "queue-columns";
+
+                    columns.appendChild(
+                        createQueueBox(
+                            "NOW SERVING",
+                            servingPatients,
+                            "Serving"
+                        )
+                    );
+
+                    columns.appendChild(
+                        createQueueBox(
+                            "WAITING TOKENS",
+                            waitingPatients,
+                            "Waiting"
+                        )
+                    );
+
+                    section.appendChild(heading);
+                    section.appendChild(columns);
+
+                    displayContainer.appendChild(section);
+
+                });
+
+                if (shownDepartments.length === 0) {
+                    displayContainer.textContent =
+                        "No active patients available.";
+                }
+
+                document.getElementById("lastUpdated")
+                    .textContent =
+                    "Last updated: " +
+                    new Date().toLocaleTimeString();
+
+            } catch (error) {
+
+                console.error(error);
+
+                displayContainer.textContent =
+                    "Unable to connect to hospital server. Please try again.";
+
+            }
+
+        }
+
+        loadDisplay();
+
+        // Auto Refresh Every 5 Seconds
+        setInterval(loadDisplay, 5000);
+
+    </script>
+
+</body>
+</html>
