@@ -1,10 +1,9 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Hospital Staff Login</title>
 
     <style>
@@ -115,20 +114,12 @@
     <form id="staffLoginForm">
 
         <label>Username</label>
-        <input
-            type="text"
-            id="username"
-            placeholder="Enter staff username"
-            required
-        >
+        <input type="text" id="username"
+            placeholder="Enter staff username" required>
 
         <label>Password</label>
-        <input
-            type="password"
-            id="password"
-            placeholder="Enter password"
-            required
-        >
+        <input type="password" id="password"
+            placeholder="Enter password" required>
 
         <button type="submit" id="loginButton">
             Login
@@ -146,7 +137,8 @@
 
 <script>
 
-const API_URL = "http://localhost:5000";
+const API_URL =
+"https://smart-hospital-queue-management-system-7t9i.onrender.com";
 
 document.getElementById("staffLoginForm")
 .addEventListener("submit", async function(event) {
@@ -167,6 +159,7 @@ document.getElementById("staffLoginForm")
 
     loginButton.disabled = true;
     loginButton.textContent = "Logging in...";
+    message.textContent = "";
 
     try {
 
@@ -174,11 +167,9 @@ document.getElementById("staffLoginForm")
             `${API_URL}/api/staff/login`,
             {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     username,
                     password
@@ -224,3 +215,4 @@ document.getElementById("staffLoginForm")
 
 </body>
 </html>
+```

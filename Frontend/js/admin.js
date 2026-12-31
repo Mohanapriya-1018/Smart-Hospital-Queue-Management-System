@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:5000";
+const API_URL = "https://smart-hospital-queue-management-system-7t9i.onrender.com";
 
 let isLoading = false;
 
@@ -166,6 +166,7 @@ async function loadAdminDashboard() {
 
         const tokens = data.tokens || [];
 
+
         // Dashboard Statistics
         const total = tokens.length;
 
@@ -181,10 +182,12 @@ async function loadAdminDashboard() {
             token => token.status === "Completed"
         ).length;
 
+
         document.getElementById("totalCustomers").textContent = total;
         document.getElementById("waitingCount").textContent = waiting;
         document.getElementById("servingCount").textContent = serving;
         document.getElementById("completedCount").textContent = completed;
+
 
         // Currently Serving Patient
         const currentPatient = tokens.find(
@@ -196,8 +199,10 @@ async function loadAdminDashboard() {
                 ? `${currentPatient.tokenNumber} - ${currentPatient.customerName}`
                 : "-";
 
+
         // Department Statistics
         displayDepartmentCounts(data.departmentCounts || []);
+
 
         // Patient Activity Table
         const table = document.getElementById("tokenTable");
@@ -209,6 +214,7 @@ async function loadAdminDashboard() {
                 token.status === "Waiting" ||
                 token.status === "Serving"
         );
+
 
         if (activePatients.length === 0) {
 
@@ -249,6 +255,7 @@ async function loadAdminDashboard() {
 
         }
 
+
         // Last Updated Time
         const lastUpdated = document.getElementById("lastUpdated");
 
@@ -284,9 +291,11 @@ async function callNextCustomer() {
             `${API_URL}/api/admin/next`,
             {
                 method: "PUT",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({ department })
             }
         );
@@ -322,9 +331,11 @@ async function completeCustomer() {
             `${API_URL}/api/admin/complete`,
             {
                 method: "PUT",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({ department })
             }
         );
@@ -368,7 +379,9 @@ async function searchCustomer() {
 
     try {
 
-        const response = await staffFetch(`${API_URL}/api/admin`);
+        const response = await staffFetch(
+            `${API_URL}/api/admin`
+        );
 
         const data = await response.json();
 
@@ -382,6 +395,7 @@ async function searchCustomer() {
                 token.tokenNumber.toUpperCase() === tokenNumber
         );
 
+
         if (patient) {
 
             result.innerHTML = `
@@ -390,9 +404,11 @@ async function searchCustomer() {
                 <p><strong>Age:</strong> ${patient.patientAge || "-"}</p>
                 <p><strong>Mobile:</strong> ${patient.mobileNumber || "-"}</p>
                 <p><strong>Department:</strong> ${patient.department || "-"}</p>
+
                 <p><strong>Priority:</strong>
                     ${getPriorityDisplay(patient.priority)}
                 </p>
+
                 <p><strong>Priority Verification:</strong>
                     ${patient.priority === "Normal"
                         ? "Not Required"
@@ -400,6 +416,7 @@ async function searchCustomer() {
                             ? "Verified"
                             : "Pending"}
                 </p>
+
                 <p><strong>Status:</strong> ${patient.status}</p>
             `;
 
@@ -434,9 +451,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Check Staff Login
     if (!localStorage.getItem("staffToken")) {
+
         window.location.href = "staff-login.html";
+
         return;
+
     }
+
 
     const departmentFilter =
         document.getElementById("departmentFilter");
@@ -447,7 +468,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
+
     loadAdminDashboard();
+
 
     // Auto Refresh Every 5 Seconds
     setInterval(() => {

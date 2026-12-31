@@ -6,79 +6,468 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Hospital Live Queue Tracking</title>
+    <title>Hospital - Patient Live Tracking</title>
 
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f6fa;
+            color: #1e293b;
+        }
+
+        .tracking-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .tracking-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .hospital-logo {
+            width: 55px;
+            height: 55px;
+            background: #087f83;
+            color: white;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 27px;
+        }
+
+        .tracking-header h1 {
+            color: #087f83;
+            font-size: 29px;
+            margin: 8px 0;
+        }
+
+        .tracking-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .tracking-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 25px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e8eef3;
+        }
+
+        .token-section {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #e8f8f7, #f0fdfa);
+            border-radius: 14px;
+            border: 1px solid #c9eeeb;
+        }
+
+        .token-section h2 {
+            color: #475569;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .token-number {
+            font-size: 48px;
+            font-weight: 750;
+            color: #087f83;
+            margin: 15px 0;
+            letter-spacing: 2px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 9px 22px;
+            border-radius: 30px;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 22px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 11px;
+            border: 1px solid #e8eef3;
+        }
+
+        .info-item p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .info-item strong {
+            color: #0f172a;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .queue-heading {
+            color: #087f83;
+            font-size: 21px;
+            margin-bottom: 22px;
+        }
+
+        .queue-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .queue-item {
+            padding: 25px 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.2s ease;
+        }
+
+        .queue-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(15, 23, 42, 0.06);
+        }
+
+        .queue-item p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .queue-item strong {
+            display: block;
+            font-size: 27px;
+            color: #087f83;
+            margin-top: 12px;
+        }
+
+        .notification-box {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 22px;
+            border-left: 5px solid #16a34a;
+        }
+
+        .notification-box.show {
+            display: block;
+            animation: notificationShow 0.4s ease;
+        }
+
+        @keyframes notificationShow {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sound-control {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .sound-control p {
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .sound-btn {
+            background: #334155;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .sound-btn:hover {
+            background: #087f83;
+        }
+
+        .back-btn {
+            background: #087f83;
+            color: white;
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #06676a;
+        }
+
+        .update-message {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 650px) {
+
+            .tracking-container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .tracking-card {
+                padding: 18px;
+            }
+
+            .patient-info {
+                grid-template-columns: 1fr;
+            }
+
+            .queue-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .queue-item {
+                padding: 18px 8px;
+            }
+
+            .queue-item strong {
+                font-size: 22px;
+            }
+
+            .token-number {
+                font-size: 38px;
+            }
+
+            .tracking-header h1 {
+                font-size: 23px;
+            }
+
+        }
+
+        @media (max-width: 380px) {
+
+            .queue-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-    <h1>Hospital Smart Queue Management</h1>
+<div class="tracking-container">
 
-    <h2>Patient Live Queue Tracking</h2>
+    <!-- Header -->
 
-    <div class="dashboard-cards">
+    <div class="tracking-header">
 
-        <div class="card">
-            <h3>Patient Name</h3>
-            <h2 id="patientName">Loading...</h2>
+        <div class="hospital-logo">+</div>
+
+        <h1>Hospital Smart Queue</h1>
+
+        <p>Patient Live Queue Tracking System</p>
+
+    </div>
+
+
+    <!-- Patient Token Information -->
+
+    <div class="tracking-card">
+
+        <div class="token-section">
+
+            <h2>Your Token Number</h2>
+
+            <div class="token-number" id="tokenNumber">
+                Loading...
+            </div>
+
+            <span class="status-badge" id="tokenStatus">
+                Loading
+            </span>
+
         </div>
 
-        <div class="card">
-            <h3>Patient Priority</h3>
-            <h2 id="patientPriority">Loading...</h2>
-        </div>
 
-        <div class="card">
-            <h3>Department</h3>
-            <h2 id="departmentName">Loading...</h2>
-        </div>
+        <div class="patient-info">
 
-        <div class="card">
-            <h3>Your Token Number</h3>
-            <h2 id="tokenNumber">Loading...</h2>
-        </div>
+            <div class="info-item">
 
-        <div class="card">
-            <h3>Current Status</h3>
-            <h2 id="tokenStatus">Loading...</h2>
-        </div>
+                <p>Patient Name</p>
 
-        <div class="card">
-            <h3>Patients Ahead of You</h3>
-            <h2 id="waitingAhead">-</h2>
-        </div>
+                <strong id="patientName">-</strong>
 
-        <div class="card">
-            <h3>Total Waiting Patients</h3>
-            <h2 id="waitingCount">-</h2>
-        </div>
+            </div>
 
-        <div class="card">
-            <h3>Currently Serving</h3>
-            <h2 id="currentServing">-</h2>
-        </div>
 
-        <div class="card">
-            <h3>Estimated Waiting Time</h3>
-            <h2 id="estimatedTime">-</h2>
+            <div class="info-item">
+
+                <p>Department</p>
+
+                <strong id="departmentName">-</strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <p>Patient Priority</p>
+
+                <strong id="patientPriority">-</strong>
+
+            </div>
+
         </div>
 
     </div>
 
-    <div class="card">
 
-        <h3>Live Queue Updates</h3>
+    <!-- Live Queue Information -->
 
-        <p id="updateMessage">
-            Connecting to hospital queue...
+    <div class="tracking-card">
+
+        <h2 class="queue-heading">
+            Live Queue Information
+        </h2>
+
+
+        <div class="queue-grid">
+
+            <div class="queue-item">
+
+                <p>Patients Ahead</p>
+
+                <strong id="waitingAhead">-</strong>
+
+            </div>
+
+
+            <div class="queue-item">
+
+                <p>Total Waiting Patients</p>
+
+                <strong id="waitingCount">-</strong>
+
+            </div>
+
+
+            <div class="queue-item">
+
+                <p>Currently Serving</p>
+
+                <strong id="currentServing">-</strong>
+
+            </div>
+
+
+            <div class="queue-item">
+
+                <p>Estimated Waiting Time</p>
+
+                <strong id="estimatedTime">-</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- Personal Notification -->
+
+        <div class="notification-box" id="notificationBox">
+
+            <h3 id="notificationTitle">
+                Your Turn!
+            </h3>
+
+            <p id="notificationMessage">
+                Please proceed to the consultation room.
+            </p>
+
+        </div>
+
+
+        <!-- Sound Notification -->
+
+        <div class="sound-control">
+
+            <p>Personal Turn Notification</p>
+
+            <button
+                type="button"
+                id="soundButton"
+                class="sound-btn">
+
+                Sound: OFF
+
+            </button>
+
+        </div>
+
+
+        <!-- Auto Update Message -->
+
+        <p class="update-message" id="updateMessage">
+
+            Connecting to live queue...
+
         </p>
 
-        <p>Automatically refreshes every 5 seconds.</p>
+
+        <!-- Back Button -->
+
+        <button
+            type="button"
+            class="back-btn"
+            onclick="window.location.href='token-details.html'">
+
+            Back to Token Details
+
+        </button>
 
     </div>
 
-    <script src="js/track.js"></script>
+</div>
+
+
+<script src="js/track.js"></script>
 
 </body>
 </html>

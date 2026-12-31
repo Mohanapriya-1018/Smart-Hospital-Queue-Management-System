@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Token Details</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            background: #f1f5f9;
+        }
+
+        .details-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .details-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            color: #087f83;
+            text-align: center;
+        }
+
+        .token-number {
+            text-align: center;
+            font-size: 42px;
+            font-weight: bold;
+            color: #087f83;
+            margin: 20px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 14px 5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-row span {
+            color: #64748b;
+        }
+
+        .detail-row strong {
+            color: #0f172a;
+            text-align: right;
+        }
+
+        .status {
+            color: #b45309 !important;
+        }
+
+        .action-btn {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background: #087f83;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            background: #334155;
+            margin-top: 12px;
+        }
+
+        @media(max-width: 500px) {
+            .details-card {
+                padding: 20px;
+            }
+
+            .detail-row {
+                font-size: 14px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="details-container">
+
+    <h1>🏥 Hospital Smart Queue</h1>
+
+    <div class="details-card">
+
+        <h2>Patient Token Details</h2>
+
+        <div class="token-number" id="tokenNumber">Loading...</div>
+
+        <div class="detail-row">
+            <span>Patient Name</span>
+            <strong id="patientName">-</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Age</span>
+            <strong id="patientAge">-</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Mobile Number</span>
+            <strong id="mobileNumber">-</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Department</span>
+            <strong id="department">-</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Priority</span>
+            <strong id="priority">-</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Token Status</span>
+            <strong class="status" id="status">-</strong>
+        </div>
+
+        <button class="action-btn" onclick="openLiveTracking()">
+            📍 Live Tracking
+        </button>
+
+        <button class="action-btn back-btn"
+            onclick="window.location.href='customer.html'">
+            Back to Registration
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL =
+"https://smart-hospital-queue-management-system-7t9i.onrender.com";
+
+const params = new URLSearchParams(window.location.search);
+
+const tokenNumber =
+    params.get("token") ||
+    localStorage.getItem("hospitalPatientToken");
+
+
+async function loadPatientDetails() {
+
+    if (!tokenNumber) {
+        alert("Token not found. Please register first.");
+        window.location.href = "customer.html";
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/api/token/track/${encodeURIComponent(tokenNumber)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.token) {
+            throw new Error(data.message || "Patient details not found");
+        }
+
+        const patient = data.token;
+
+        localStorage.setItem(
+            "hospitalPatientToken",
+            patient.tokenNumber
+        );
+
+        localStorage.setItem(
+            "hospitalPatientDetails",
+            JSON.stringify(patient)
+        );
+
+        document.getElementById("tokenNumber").innerText =
+            patient.tokenNumber || "-";
+
+        document.getElementById("patientName").innerText =
+            patient.customerName || "-";
+
+        document.getElementById("patientAge").innerText =
+            patient.patientAge || "-";
+
+        document.getElementById("mobileNumber").innerText =
+            patient.mobileNumber || "-";
+
+        document.getElementById("department").innerText =
+            patient.department || "-";
+
+        document.getElementById("priority").innerText =
+            patient.priority || "Normal";
+
+        document.getElementById("status").innerText =
+            patient.status || "-";
+
+    } catch (error) {
+
+        console.error("Patient Details Error:", error);
+
+        alert("Unable to load patient details: " + error.message);
+
+    }
+
+}
+
+
+function openLiveTracking() {
+
+    window.location.href =
+        "track.html?token=" + encodeURIComponent(tokenNumber);
+
+}
+
+
+loadPatientDetails();
+
+</script>
+
+</body>
+</html>

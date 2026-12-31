@@ -1,26 +1,32 @@
 
-const API_URL = `http://${window.location.hostname}:5000`;
+const API_URL =
+"https://smart-hospital-queue-management-system-7t9i.onrender.com";
 
 let trackingInterval = null;
+let previousStatus = null;
+let soundEnabled = false;
 
-// Get Token Number from URL
-window.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const tokenNumber = urlParams.get("token");
+    const params = new URLSearchParams(window.location.search);
+    const tokenNumber = params.get("token");
+
+    document.getElementById("soundButton")
+        .addEventListener("click", toggleSound);
 
     if (!tokenNumber) {
-        document.getElementById("tokenNumber").innerText = "Token Not Found";
+
+        document.getElementById("tokenNumber").innerText =
+            "Token Not Found";
 
         document.getElementById("updateMessage").innerText =
-            "Invalid QR Code. Token number missing.";
+            "Please open Live Tracking from your Token Details page.";
 
         return;
     }
 
     loadLiveTracking(tokenNumber);
 
-    // Auto update every 5 seconds
     trackingInterval = setInterval(function () {
         loadLiveTracking(tokenNumber);
     }, 5000);
@@ -28,7 +34,6 @@ window.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// Load Patient Live Tracking
 async function loadLiveTracking(tokenNumber) {
 
     try {
@@ -39,40 +44,36 @@ async function loadLiveTracking(tokenNumber) {
 
         const data = await response.json();
 
-        if (!response.ok) {
-            throw new Error(data.message || "Tracking failed");
+        if (!response.ok || !data.token) {
+            throw new Error(data.message || "Token not found");
         }
 
         const patient = data.token;
 
-        // Patient Details
+        document.getElementById("tokenNumber").innerText =
+            patient.tokenNumber || "-";
+
         document.getElementById("patientName").innerText =
-            patient.customerName;
+            patient.customerName || "-";
+
+        document.getElementById("departmentName").innerText =
+            patient.department || "-";
 
         document.getElementById("patientPriority").innerText =
             patient.priority || "Normal";
 
-        document.getElementById("departmentName").innerText =
-            patient.department;
-
-        // Token Details
-        document.getElementById("tokenNumber").innerText =
-            patient.tokenNumber;
-
         document.getElementById("tokenStatus").innerText =
-            patient.status;
+            patient.status || "-";
 
-        // Queue Details
         document.getElementById("waitingAhead").innerText =
-            data.waitingAhead;
+            data.waitingAhead ?? 0;
 
         document.getElementById("waitingCount").innerText =
-            data.waitingCount;
+            data.waitingCount ?? 0;
 
         document.getElementById("currentServing").innerText =
-            data.currentServing;
+            data.currentServing || "-";
 
-        // Estimated Waiting Time
         const estimatedTime =
             document.getElementById("estimatedTime");
 
@@ -82,30 +83,112 @@ async function loadLiveTracking(tokenNumber) {
 
         } else if (patient.status === "Completed") {
 
-            estimatedTime.innerText = "Consultation completed";
+            estimatedTime.innerText = "Completed";
 
         } else {
 
-            const waitTime =
-                data.estimatedWaitMinutes ??
-                (data.waitingAhead * 10);
-
             estimatedTime.innerText =
-                waitTime + " minutes (approx.)";
-
+                data.estimatedWaitMinutes !== undefined
+                    ? data.estimatedWaitMinutes + " minutes"
+                    : "Not Available";
         }
 
-        // Update Message
+        if (
+            previousStatus === "Waiting" &&
+            patient.status === "Serving"
+        ) {
+            showTurnNotification();
+        }
+
+        previousStatus = patient.status;
+
         document.getElementById("updateMessage").innerText =
-            "Live tracking active. Updated every 5 seconds.";
+            "Live tracking active • Updated every 5 seconds";
 
     } catch (error) {
 
         console.error("Tracking Error:", error);
 
         document.getElementById("updateMessage").innerText =
-            "Unable to connect to hospital server: " +
             error.message;
+
+    }
+
+}
+
+
+function showTurnNotification() {
+
+    document.getElementById("notificationTitle").innerText =
+        "Your Turn!";
+
+    document.getElementById("notificationMessage").innerText =
+        "Please proceed to the doctor's consultation room.";
+
+    document.getElementById("notificationBox")
+        .classList.add("show");
+
+    if (soundEnabled) {
+        playNotificationSound();
+    }
+
+}
+
+
+function toggleSound() {
+
+    soundEnabled = !soundEnabled;
+
+    const button = document.getElementById("soundButton");
+
+    if (soundEnabled) {
+
+        button.innerText = "Sound: ON";
+        button.style.background = "#087f83";
+
+    } else {
+
+        button.innerText = "Sound: OFF";
+        button.style.background = "#334155";
+
+    }
+
+}
+
+
+function playNotificationSound() {
+
+    try {
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        const audioContext = new AudioContextClass();
+
+        const oscillator = audioContext.createOscillator();
+
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = 850;
+
+        gainNode.gain.value = 0.15;
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.35);
+
+        oscillator.onended = function () {
+            audioContext.close();
+        };
+
+    } catch (error) {
+
+        console.error("Sound Error:", error);
 
     }
 

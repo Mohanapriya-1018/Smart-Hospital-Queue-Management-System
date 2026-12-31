@@ -1,9 +1,11 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Hospital Live Display</title>
 
     <style>
@@ -191,7 +193,7 @@
 <body>
 
     <header>
-        <h1>🏥 Smart Hospital Queue</h1>
+        <h1>Hospital Smart Queue</h1>
         <p>Live Patient Token Display</p>
     </header>
 
@@ -234,7 +236,7 @@
     <script>
 
         const API_URL =
-            `http://${window.location.hostname}:5000`;
+            "https://smart-hospital-queue-management-system-7t9i.onrender.com";
 
         const departmentFilter =
             document.getElementById("departmentFilter");
@@ -318,7 +320,6 @@
                 const selectedDepartment =
                     departmentFilter.value;
 
-                // Update Department Filter
                 const departments =
                     data.departments || [];
 
@@ -406,8 +407,7 @@
                     const section =
                         document.createElement("section");
 
-                    section.className =
-                        "department-section";
+                    section.className = "department-section";
 
                     const heading =
                         document.createElement("h2");
@@ -454,10 +454,11 @@
 
             } catch (error) {
 
-                console.error(error);
+                console.error("Display Error:", error);
 
                 displayContainer.textContent =
-                    "Unable to connect to hospital server. Please try again.";
+                    "Unable to connect to hospital server. " +
+                    error.message;
 
             }
 
@@ -465,10 +466,10 @@
 
         loadDisplay();
 
-        // Auto Refresh Every 5 Seconds
         setInterval(loadDisplay, 5000);
 
     </script>
 
 </body>
 </html>
+```
