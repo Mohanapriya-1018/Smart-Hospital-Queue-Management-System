@@ -1,12 +1,10 @@
 
-const API_URL = "http://127.0.0.1:5000";
+const API_URL = "https://smart-hospital-queue-management-system-7t9i.onrender.com";
 
 let completedPatients = [];
 
-
 // STAFF AUTHENTICATION
 function getStaffHeaders() {
-
     const token = localStorage.getItem("staffToken");
 
     if (!token) {
@@ -20,28 +18,21 @@ function getStaffHeaders() {
     };
 }
 
-
 // STAFF LOGOUT
 function staffLogout() {
-
     localStorage.removeItem("staffToken");
     localStorage.removeItem("staffUsername");
-
     window.location.href = "staff-login.html";
 }
 
-
 // LOAD COMPLETED PATIENT HISTORY
 async function loadPatientHistory() {
-
     const table = document.getElementById("historyTable");
-
     const headers = getStaffHeaders();
 
     if (!headers) return;
 
     try {
-
         const response = await fetch(
             `${API_URL}/api/admin/history`,
             { headers }
@@ -55,9 +46,7 @@ async function loadPatientHistory() {
         }
 
         if (!response.ok) {
-            throw new Error(
-                data.message || "Unable to load patient history"
-            );
+            throw new Error(data.message || "Unable to load patient history");
         }
 
         completedPatients = data.tokens || [];
@@ -68,7 +57,6 @@ async function loadPatientHistory() {
         displayHistory(completedPatients);
 
     } catch (error) {
-
         table.innerHTML = `
             <tr>
                 <td colspan="10">
@@ -76,65 +64,45 @@ async function loadPatientHistory() {
                 </td>
             </tr>
         `;
-
     }
 }
 
-
 // DISPLAY PATIENT HISTORY
 function displayHistory(patients) {
-
     const table = document.getElementById("historyTable");
 
     table.innerHTML = "";
 
     if (patients.length === 0) {
-
         table.innerHTML = `
             <tr>
-                <td colspan="10">
-                    No completed patients found
-                </td>
+                <td colspan="10">No completed patients found</td>
             </tr>
         `;
-
         return;
     }
 
     patients.forEach(patient => {
-
         const row = document.createElement("tr");
 
         const values = [
-
             patient.tokenNumber || "-",
-
             patient.customerName || "-",
-
             patient.patientAge || "-",
-
             patient.mobileNumber || "-",
-
             patient.department || "-",
-
             patient.priority || "Normal",
-
             patient.status || "-",
-
             patient.calledAt
                 ? new Date(patient.calledAt).toLocaleString()
                 : "-",
-
             patient.completedAt
                 ? new Date(patient.completedAt).toLocaleString()
                 : "-"
-
         ];
 
         values.forEach((value, index) => {
-
             const cell = document.createElement("td");
-
             cell.textContent = value;
 
             if (index === 6) {
@@ -142,17 +110,12 @@ function displayHistory(patients) {
             }
 
             row.appendChild(cell);
-
         });
 
-
-        // INDIVIDUAL DELETE BUTTON
         const actionCell = document.createElement("td");
-
         const deleteButton = document.createElement("button");
 
         deleteButton.textContent = "Delete";
-
         deleteButton.className = "delete-btn";
 
         deleteButton.addEventListener("click", () => {
@@ -160,19 +123,13 @@ function displayHistory(patients) {
         });
 
         actionCell.appendChild(deleteButton);
-
         row.appendChild(actionCell);
-
         table.appendChild(row);
-
     });
-
 }
-
 
 // DELETE INDIVIDUAL PATIENT
 async function deletePatient(patientId) {
-
     const confirmDelete = confirm(
         "Are you sure you want to permanently delete this patient history?"
     );
@@ -180,11 +137,9 @@ async function deletePatient(patientId) {
     if (!confirmDelete) return;
 
     const headers = getStaffHeaders();
-
     if (!headers) return;
 
     try {
-
         const response = await fetch(
             `${API_URL}/api/admin/history/${patientId}`,
             {
@@ -205,24 +160,17 @@ async function deletePatient(patientId) {
         }
 
         alert(data.message);
-
         await loadPatientHistory();
 
     } catch (error) {
-
         alert("Error: " + error.message);
-
     }
 }
 
-
 // DELETE ALL COMPLETED PATIENT HISTORY
 async function deleteAllHistory() {
-
     if (completedPatients.length === 0) {
-
         alert("No patient history available to delete.");
-
         return;
     }
 
@@ -233,11 +181,9 @@ async function deleteAllHistory() {
     if (!confirmDelete) return;
 
     const headers = getStaffHeaders();
-
     if (!headers) return;
 
     try {
-
         const response = await fetch(
             `${API_URL}/api/admin/history`,
             {
@@ -258,27 +204,21 @@ async function deleteAllHistory() {
         }
 
         alert(data.message);
-
         await loadPatientHistory();
 
     } catch (error) {
-
         alert("Error: " + error.message);
-
     }
 }
 
-
 // SEARCH PATIENT HISTORY
 function searchHistory() {
-
     const searchValue = document
         .getElementById("historySearch")
         .value.trim()
         .toLowerCase();
 
     const filteredPatients = completedPatients.filter(patient => {
-
         const tokenNumber =
             (patient.tokenNumber || "").toLowerCase();
 
@@ -289,17 +229,12 @@ function searchHistory() {
             tokenNumber.includes(searchValue) ||
             patientName.includes(searchValue)
         );
-
     });
 
     displayHistory(filteredPatients);
-
 }
-
 
 // PAGE LOADING
 document.addEventListener("DOMContentLoaded", () => {
-
     loadPatientHistory();
-
 });
